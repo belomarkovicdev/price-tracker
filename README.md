@@ -44,11 +44,12 @@ rolling buffer (one per site), deduped by ad id so a car re-seen every cycle
 counts once. Once an hour the engine:
 
 1. **prunes** the buffer to `retention_window_seconds` (default 24h) — anything
-   not seen within the window ages out;
+   not seen within the window ages out; and
 2. **rebuilds** the `model_prices` table from what's left: one median/MAD/
    low-percentile row per group with **more than 4** comparables (delete-then-
-   insert, so no stale rows survive); and
-3. posts a **Telegram heartbeat** (`🔄 Updating price database…` → `✅ … updated`).
+   insert, so no stale rows survive).
+
+This is logged only; nothing is posted to Telegram.
 
 So the median reflects the recent market, and the **db holds only the aggregate**
 (`model_prices`) plus the alert-dedup log — a few KB, not a growing archive.

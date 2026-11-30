@@ -82,8 +82,8 @@ class Config:
     evaluator: EvaluatorConfig
     telegram: TelegramConfig
     sites: list[SiteConfig]
-    # How often the engine prunes + recomputes medians and posts a Telegram
-    # "DB is being updated" heartbeat. Default hourly. 0 disables it.
+    # How often the engine prunes + recomputes medians (logged only).
+    # Default hourly. 0 disables it.
     median_refresh_interval_seconds: float = 3600.0
     # Rolling window: listings not seen within this long are pruned, and each
     # median is computed over what's left. Default 24h. Keeps the db bounded and
