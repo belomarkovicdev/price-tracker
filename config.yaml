@@ -14,7 +14,7 @@ median_refresh_interval_seconds: 3600
 # never written to disk — only the aggregate medians (one db file per site, in
 # the volume set by DB_DIR / DB_PATH's folder). Ties the median to the recent
 # market rather than the whole history. Default 24h.
-retention_window_seconds: 86400
+retention_window_seconds: 604800
 
 # Only write a group's median to the db when it has MORE THAN this many
 # comparables in the window (default 11 -> "more than 10"). Thin groups are left
@@ -40,7 +40,7 @@ evaluator:
   mad_k: 1.5
   bottom_percentile: 20 # ...or price sits in the bottom Nth percentile of the sample
   min_deal_discount: 0.2 # require at least this fraction below the median to alert
-  scam_floor_ratio: 0.8 # ignore prices below this fraction of median (likely scam/parts/typo)
+  scam_floor_ratio: 0.6 # ignore prices below this fraction of median (likely scam/parts/typo)
   min_price: 1000 # absolute price floor (EUR); below this is noise
 
 notify:
@@ -61,7 +61,7 @@ sites:
     # First sight of a search: fetch this many pages (from page 1) to seed the
     # comparable corpus, so already-underpriced listings can be judged and
     # alerted right away instead of after days of warm-up. ~25 listings/page.
-    seed_enabled: false
+    seed_enabled: true
     seed_pages: 8
     # Steady state: each cycle fetch this many pages from page 1 (the newest
     # listings), a fixed count. Raise it if many new posts arrive between cycles.
