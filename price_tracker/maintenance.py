@@ -3,7 +3,7 @@
 The db is just the aggregate now — one median row per (site, brand, model, year,
 fuel). Every hour, for each site, we prune the buffer to the retention window
 (default 24h), rebuild that site's `model_prices` from what's left (only groups
-with more than 4 comparables), and post a Telegram heartbeat around it. So the
+with more than 4 comparables). The engine runs it without Telegram messages. So the
 medians reflect the recent market, and the db stays tiny.
 
 This runs from inside the engine loop (which holds the buffers). There is no

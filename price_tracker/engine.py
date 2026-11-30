@@ -57,7 +57,7 @@ class Engine:
         # on every start to refill it — this set is in-memory, not persisted.
         self._seeded: dict[str, set[str]] = {name: set() for name in self.stores}
         # First periodic refresh fires one interval from startup (not on every
-        # restart), so restarts don't spam the Telegram heartbeat.
+        # restart).
         self._last_median_refresh = time.time()
         self._running = True
 
@@ -86,8 +86,8 @@ class Engine:
 
     def _maybe_refresh_medians(self) -> None:
         """Once per `median_refresh_interval_seconds`, prune each site's db to the
-        retention window and recompute its medians, posting one Telegram
-        heartbeat around the whole batch. This owns all periodic refreshing; the
+        retention window and recompute its medians. Silent on Telegram (the
+        result is only logged). This owns all periodic refreshing; the
         per-scan step only seeds a row the first time a group is seen. Guarded so
         a failure here never kills the poll loop."""
         interval = self.cfg.median_refresh_interval_seconds
@@ -97,24 +97,13 @@ class Engine:
             return
         self._last_median_refresh = time.time()
         try:
-            hours = self.cfg.retention_window_seconds / 3600.0
-            self.notifier.send_text(
-                f"\U0001F504 Updating price database — pruning to the last "
-                f"{hours:.0f}h and recomputing market medians…")
-            tot_g = tot_l = tot_p = 0
             for name, store in self.stores.items():
-                g, listings, pruned = refresh_medians(
+                refresh_medians(
                     store, self.buffers[name], self.notifier,
                     self.cfg.evaluator.bottom_percentile,
                     window_seconds=self.cfg.retention_window_seconds,
                     announce=False, min_rows=self.cfg.median_min_samples,
                 )
-                tot_g += g
-                tot_l += listings
-                tot_p += pruned
-            self.notifier.send_text(
-                f"✅ Price database updated: {tot_g} market group(s) from "
-                f"{tot_l} listing(s) (last {hours:.0f}h); pruned {tot_p} old.")
         except Exception:
             log.exception("Periodic median refresh failed")
 
